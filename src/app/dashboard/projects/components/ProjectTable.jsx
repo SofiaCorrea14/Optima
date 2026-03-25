@@ -10,18 +10,16 @@ import {
 import TableProjectContent from "./ProjectTableContent";
 import {
   fetchAllProjects,
-  fetchAvalProjects,
-  fetchCodeProject,
-  fetchUnavalProjects,
-  fetchSemesterProject,
-  fetchProjectsByTipology,
-  fetchProjectsByStatus,
   fetchProjectsByAval,
+  fetchProjectsByStatus,
+  fetchProjectsByTipology,
+  fetchCodeProject,
+  fetchSemesterProject,
 } from "../API_PROJECTS";
 
 export default function ProjectTable() {
   const [projects, setProjects] = useState([]);
-  const [status, setStatus] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [avalFilter, setAvalFilter] = useState("Todos");
   const [tipologyFilter, setTipologyFilter] = useState("Todos");
   const [statusFilter, setStatusFilter] = useState("Todos");
@@ -30,30 +28,31 @@ export default function ProjectTable() {
 
   useEffect(() => {
     async function fetchData() {
-      setStatus(true);
+      setLoading(true);
       try {
-        let projectsData;
-        if (
-          avalFilter === "Todos" ||
-          statusFilter === "Todos" ||
-          tipologyFilter === "Todos"
-        ) {
-          projectsData = await fetchAllProjects();
-        } else if (filterCode != null) {
+        let projectsData = [];
+
+        // Determinamos qué función llamar según los filtros activos
+        if (filterCode !== null) {
           projectsData = await fetchCodeProject(filterCode);
-        } else if (filterSemester != null) {
+        } else if (filterSemester !== null) {
           projectsData = await fetchSemesterProject(filterSemester);
-        } else if (tipologyFilter != null) {
-          projectsData = await fetchProjectsByTipology(tipologyFilter);
-        } else if (statusFilter != null) {
-          projectsData = await fetchProjectsByStatus(statusFilter);
-        } else if (avalFilter != null) {
+        } else if (avalFilter !== "Todos") {
           projectsData = await fetchProjectsByAval(avalFilter);
+        } else if (tipologyFilter !== "Todos") {
+          projectsData = await fetchProjectsByTipology(tipologyFilter);
+        } else if (statusFilter !== "Todos") {
+          projectsData = await fetchProjectsByStatus(statusFilter);
+        } else {
+          projectsData = await fetchAllProjects();
         }
 
-        setProjects(projectsData);
+        setProjects(projectsData || []);
       } catch (error) {
         console.error("Error fetching projects:", error);
+        setProjects([]);
+      } finally {
+        setLoading(false);
       }
     }
     fetchData();
@@ -76,42 +75,56 @@ export default function ProjectTable() {
           <table className="w-full text-left table-auto min-w-max">
             <ProjectTableHeader />
             <tbody>
-              {projects.map(
-                (
-                  {
-                    code,
-                    name,
-                    type,
-                    category,
-                    status,
-                    semester,
-                    students,
-                    tutors,
-                    documents,
-                  },
-                  index
-                ) => {
-                  const isLast = index === projects.length - 1;
-                  const classes = isLast
-                    ? "p-4"
-                    : "p-4 border-b border-blue-gray-50";
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="text-center p-4">
+                    Cargando...
+                  </td>
+                </tr>
+              ) : projects.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-center p-4">
+                    No hay proyectos para mostrar
+                  </td>
+                </tr>
+              ) : (
+                projects.map(
+                  (
+                    {
+                      code,
+                      name,
+                      type,
+                      category,
+                      status,
+                      semester,
+                      students,
+                      tutors,
+                      documents,
+                    },
+                    index
+                  ) => {
+                    const isLast = index === projects.length - 1;
+                    const classes = isLast
+                      ? "p-4"
+                      : "p-4 border-b border-blue-gray-50";
 
-                  return (
-                    <TableProjectContent
-                      key={code}
-                      code={code}
-                      name={name}
-                      type={type}
-                      category={category}
-                      status={status}
-                      semester={semester}
-                      classes={classes}
-                      students={students}
-                      tutors={tutors}
-                      documents={documents}
-                    />
-                  );
-                }
+                    return (
+                      <TableProjectContent
+                        key={code}
+                        code={code}
+                        name={name}
+                        type={type}
+                        category={category}
+                        status={status}
+                        semester={semester}
+                        classes={classes}
+                        students={students}
+                        tutors={tutors}
+                        documents={documents}
+                      />
+                    );
+                  }
+                )
               )}
             </tbody>
           </table>

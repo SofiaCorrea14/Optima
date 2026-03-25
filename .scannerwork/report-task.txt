@@ -1,0 +1,6 @@
+projectKey=OPTIMA-FRONTEND
+serverUrl=http://localhost:9000
+serverVersion=26.3.0.120487
+dashboardUrl=http://localhost:9000/dashboard?id=OPTIMA-FRONTEND
+ceTaskId=d53094b3-58f9-42d0-84af-5d33021a62cf
+ceTaskUrl=http://localhost:9000/api/ce/task?id=d53094b3-58f9-42d0-84af-5d33021a62cf

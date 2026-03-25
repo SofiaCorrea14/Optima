@@ -56,9 +56,9 @@ export const ProjectTableCardHeader = ({
   const handleValueSemesterFilter = (event) => {
     if (event != null) {
       setFilterCode(null);
-      setTipologyFilter(null);
-      setStatusFilter(null);
-      setAvalFilter(null);
+      setTipologyFilter("Todos");
+      setStatusFilter("Todos");
+      setAvalFilter("Todos");
       setFilterSemester(event.value);
       return;
     }
@@ -71,9 +71,9 @@ export const ProjectTableCardHeader = ({
   const handleValueCodeFilter = (event) => {
     if (event != null) {
       setFilterSemester(null);
-      setTipologyFilter(null);
-      setStatusFilter(null);
-      setAvalFilter(null);
+      setTipologyFilter("Todos");
+      setStatusFilter("Todos");
+      setAvalFilter("Todos");
       setFilterCode(event.value);
       return;
     }
@@ -86,24 +86,24 @@ export const ProjectTableCardHeader = ({
   const handleAvalFilter = (value) => {
     setFilterCode(null);
     setFilterSemester(null);
-    setTipologyFilter(null);
-    setStatusFilter(null);
+    setTipologyFilter("Todos");
+    setStatusFilter("Todos");
     setAvalFilter(value);
   };
 
   const handleTipologyFilter = (value) => {
     setFilterCode(null);
     setFilterSemester(null);
-    setAvalFilter(null);
-    setStatusFilter(null);
+    setAvalFilter("Todos");
+    setStatusFilter("Todos");
     setTipologyFilter(value);
   };
 
   const handleStatusFilter = (value) => {
     setFilterCode(null);
     setFilterSemester(null);
-    setAvalFilter(null);
-    setTipologyFilter(null);
+    setAvalFilter("Todos");
+    setTipologyFilter("Todos");
     setStatusFilter(value);
   };
 
