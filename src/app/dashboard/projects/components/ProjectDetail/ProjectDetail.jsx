@@ -1,5 +1,7 @@
 "use client";
 
+import PropTypes from "prop-types";
+
 import {
   Card,
   CardFooter,
@@ -58,28 +60,10 @@ export default function ProjectDetail({ code }) {
   };
 
   const [students, setStudents] = useState([]);
-  const handleStudentsChange = (event) => {
-    setStudents(event);
-  };
-
   const [documents, setDocuments] = useState([]);
-  const handleDocumentsChange = (event) => {
-    setDocuments(event);
-  };
-
   const [production, setProduction] = useState([]);
-  const handleProductionChange = (event) => {
-    setProduction(event);
-  };
-
   const [tutors, setTutors] = useState([]);
-  const handleSTutorsChange = (event) => {
-    setTutors(event);
-  };
-
   const [aval, setAval] = useState(false);
-  const handleAvalChange = (event) => setAval((cur) => !cur);
-
   const [active, setActive] = useState(false);
 
   const [status, setStatus] = useState("");
@@ -94,7 +78,6 @@ export default function ProjectDetail({ code }) {
 
   useEffect(() => {
     fetchProject();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchProject = async () => {
@@ -118,7 +101,8 @@ export default function ProjectDetail({ code }) {
         setProduction(project.products);
       })
       .catch((error) => {
-        console.log(error);
+        console.error("Error al cargar el proyecto:", error);
+        toast.error("No se pudo cargar la información del proyecto");
       });
   };
 
@@ -136,21 +120,23 @@ export default function ProjectDetail({ code }) {
       await updateProject(project, code);
       toast.success("Información de proyecto editada correctamente");
       setTimeout(() => {
-        window.location.href = `/dashboard/projects/${code}`;
+        globalThis.location.href = `/dashboard/projects/${code}`;
       }, 1000);
-    } catch (error) {
+    } catch {
       toast.error("Error al editar la información del proyecto");
       setTimeout(() => {
-        window.location.href = `/dashboard/projects/${code}`;
+        globalThis.location.href = `/dashboard/projects/${code}`;
       }, 2000);
     }
   };
+
   let color = "gray";
   if (aval == 1) {
     color = "red";
   } else if (aval == 2) {
     color = "green";
   }
+
   let avalInfo = "Este proyecto no requiere aval";
   if (aval == 1) {
     avalInfo = "Proyecto pendiente de aval";
@@ -190,7 +176,7 @@ export default function ProjectDetail({ code }) {
                 >
                   {avalInfo}
                 </Typography>
-                <div className="flex flex-row ">
+                <div className="flex flex-row">
                   <UploadProduction code={code} />
                   <UploadDocuments code={code} />
                   <ProjectDocuments documents={documents} aval={aval} />
@@ -221,7 +207,6 @@ export default function ProjectDetail({ code }) {
                   value={name}
                   handleChange={handleNameChange}
                 />
-
                 <SelectType
                   header="Tipología del proyecto"
                   label="Tipología del proyecto"
@@ -278,3 +263,7 @@ export default function ProjectDetail({ code }) {
     </>
   );
 }
+
+ProjectDetail.propTypes = {
+  code: PropTypes.string.isRequired,
+};

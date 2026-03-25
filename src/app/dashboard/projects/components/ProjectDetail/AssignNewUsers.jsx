@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useState } from "react";
 import { UserPlusIcon } from "@heroicons/react/24/solid";
 import route from "@/app/routes";
@@ -13,41 +14,47 @@ import { Toaster, toast } from "react-hot-toast";
 import MultiSearchBar from "../MultiSearchBar";
 import MultiSearchBarTutor from "../MultiSearchBarTutor";
 
+function formatAssignedUser(users) {
+  return users.map((object) => {
+    return { ced: object.value, name: object.label };
+  });
+}
+
 export default function AssignNewUsers({
   code_project,
   name_project,
   type_project,
   semester_project,
 }) {
+
+  // ✅ comparación directa con undefined
   let hquarter;
-  if (typeof window !== "undefined") {
-    hquarter = localStorage.getItem("hquarter");
+  if (globalThis.window !== undefined) {
+    hquarter = globalThis.window.localStorage.getItem("hquarter");
   }
 
   const [open, setOpen] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [studentList, setStudentList] = useState([]);
   const [tutorList, setTutorList] = useState([]);
-  function formatAssignedUser(users, code) {
-    users = users.map((object) => {
-      return { ced: object.value, name: object.label, project_code: code };
-    });
-    return users;
-  }
+
   const handleOpen = () => {
     setOpen((cur) => !cur);
   };
+
   const handleStudentList = (value) => {
     setStudentList(value);
   };
+
   const handleTutorList = (value) => {
     setTutorList(value);
   };
 
   const handleSubmit = async (event) => {
-    let students = formatAssignedUser(studentList);
-    let tutors = formatAssignedUser(tutorList);
-    if (students.length === undefined && tutors.length === undefined) {
+    const students = formatAssignedUser(studentList);
+    const tutors = formatAssignedUser(tutorList);
+
+    if (students.length === 0 && tutors.length === 0) {
       toast.error("Selecciona Usuarios para el Proyecto!!! ", {
         duration: 1000,
       });
@@ -64,14 +71,14 @@ export default function AssignNewUsers({
           type: type_project,
           semester: semester_project,
         })
-        .then(async (response) => {
+        .then(() => {
           setDisabled(false);
           toast.success("Usuarios registrados correctamente!!! ", {
             duration: 1000,
           });
           setTimeout(() => {
             handleOpen();
-            window.location.reload();
+            globalThis.location.reload();
           }, 1000);
         })
         .catch((error) => {
@@ -82,6 +89,7 @@ export default function AssignNewUsers({
         });
     }
   };
+
   return (
     <div>
       <Tooltip content={"Asignar usuarios"}>
@@ -95,12 +103,12 @@ export default function AssignNewUsers({
         handler={handleOpen}
         className="shadow-none z-0"
       >
-        <div className=" justify-center item-center  p-6 text-center">
+        <div className="justify-center item-center p-6 text-center">
           <Typography variant="h4" color="blue-gray">
             {"Asigna Usuarios al Proyecto"}
           </Typography>
           <br></br>
-          <div className="w-full flex flex-col  gap-2  justify-center mb-2 ">
+          <div className="w-full flex flex-col gap-2 justify-center mb-2">
             <div className="w-full p-1">
               <Typography variant="h6">Asignar Estudiantes</Typography>
               <MultiSearchBar
@@ -132,3 +140,10 @@ export default function AssignNewUsers({
     </div>
   );
 }
+
+AssignNewUsers.propTypes = {
+  code_project:     PropTypes.string.isRequired,
+  name_project:     PropTypes.string.isRequired,
+  type_project:     PropTypes.string.isRequired,
+  semester_project: PropTypes.string.isRequired,
+};
