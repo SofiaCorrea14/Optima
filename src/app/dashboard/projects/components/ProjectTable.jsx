@@ -13,7 +13,7 @@ import {
   fetchProjectsByTipology,
   fetchProjectsByStatus,
   fetchProjectsByAval,
-} from "../API_PROJECTS";
+} from "@/app/dashboard/projects/API_PROJECTS"
 
 export default function ProjectTable() {
   const [projects, setProjects] = useState([]);

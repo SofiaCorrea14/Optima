@@ -1,15 +1,6 @@
-<<<<<<< HEAD
 projectKey=Optima_Front_Integrated
 serverUrl=http://localhost:9000
 serverVersion=26.3.0.120487
 dashboardUrl=http://localhost:9000/dashboard?id=Optima_Front_Integrated
-ceTaskId=eaa73ebd-382c-4d8a-861d-5e9d520342a0
-ceTaskUrl=http://localhost:9000/api/ce/task?id=eaa73ebd-382c-4d8a-861d-5e9d520342a0
-=======
-projectKey=OPTIMA-FRONTEND
-serverUrl=http://localhost:9000
-serverVersion=26.3.0.120487
-dashboardUrl=http://localhost:9000/dashboard?id=OPTIMA-FRONTEND
-ceTaskId=d53094b3-58f9-42d0-84af-5d33021a62cf
-ceTaskUrl=http://localhost:9000/api/ce/task?id=d53094b3-58f9-42d0-84af-5d33021a62cf
->>>>>>> sofia/cambios-isabella
+ceTaskId=e3f22efa-2b29-482e-a668-db8b025d64c5
+ceTaskUrl=http://localhost:9000/api/ce/task?id=e3f22efa-2b29-482e-a668-db8b025d64c5
