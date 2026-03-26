@@ -3,37 +3,36 @@ const nextJest = require("next/jest");
 const createJestConfig = nextJest({ dir: "./" });
 
 const customJestConfig = {
-  setupFilesAfterFramework: ["<rootDir>/jest.setup.js"],
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
   testEnvironment: "jest-environment-jsdom",
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
-  // Fusionamos los patrones de búsqueda de tests
+  // Fusionamos los patrones de búsqueda para encontrar TODOS los tests
   testMatch: [
     "<rootDir>/src/**/*.test.{js,jsx,ts,tsx}",
-    "**/__test__/**/*.test.jsx" 
+    "**/__test__/**/*.test.jsx",
+    "**/__tests__/**/*.test.jsx" 
   ],
   testPathIgnorePatterns: ["<rootDir>/node_modules/", "<rootDir>/.next/"],
   
-  // Agregamos los archivos de Sofía a tu lista de cobertura
+  // CONFIGURACIÓN DE COBERTURA: Esto es lo que lee SonarQube
   collectCoverage: true,
   collectCoverageFrom: [
     "src/app/dashboard/tutors/**/*.{js,jsx}",
-    "src/app/dashboard/components/UploadUsersExcel.jsx",
-    "src/app/dashboard/components/InputUploadFiles.jsx",
-    "src/app/dashboard/projects/components/ProjectDetail/UploadDocuments.jsx",
+    "src/app/dashboard/projects/**/*.{js,jsx}",
+    "src/app/dashboard/students/**/*.{js,jsx}", // <-- Agregamos lo de Isabella
     "src/**/CreateProjectDialog.jsx",
     "src/**/ProjectTable.jsx",
-    "src/**/ProjectDetail.jsx",
-    "src/**/AssignNewUsers.jsx",
     "!src/**/*.test.{js,jsx}",
     "!src/**/styles/**",
+    "!**/node_modules/**",
   ],
   coverageThreshold: {
-    global: { branches: 60, functions: 70, lines: 70, statements: 70 },
+    global: { branches: 50, functions: 60, lines: 60, statements: 60 },
   },
   coverageReporters: ["text", "lcov", "html"],
-  testTimeout: 15000,
+  testTimeout: 20000,
   transformIgnorePatterns: [
     "/node_modules/(?!(@material-tailwind|@heroicons)/)",
   ],

@@ -20,7 +20,7 @@ import MultiSearchBar from "./MultiSearchBar";
 import YearSelect from "./YearSelect";
 import SelectSemester from "./SelectSemester";
 
-// ✅ FUNCIONES EXPORTADAS PARA TEST
+// ✅ FUNCIONES EXPORTADAS PARA TEST (Mantener para SonarQube)
 export function validationForm(...items) {
   return items.some(
     (item) => !item || item.length === 0 || /[{},]/.test(item)
@@ -53,8 +53,8 @@ export async function submitProject({
   const aval = avalChecked ? 1 : 0;
 
   let hquarter;
-  if (globalThis.window !== undefined) {
-    hquarter = globalThis.window.localStorage.getItem("hquarter");
+  if (typeof window !== "undefined") {
+    hquarter = globalThis.localStorage.getItem("hquarter");
   }
 
   const url = route + "/project";
@@ -79,7 +79,7 @@ export async function submitProject({
 }
 
 export default function CreateProjectDialog() {
-  const dialogRef = useRef(null);
+  const cardRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [name, setName] = useState("");
@@ -103,7 +103,7 @@ export default function CreateProjectDialog() {
   const handleTutorList = (value) => setTutorList(value);
   const handleChangeAval = (value) => setAvalChecked(value);
 
-  // ✅ HANDLE SUBMIT CON ERROR CORRECTAMENTE MANEJADO
+  // ✅ HANDLE SUBMIT UNIFICADO Y LIMPIO
   const handleSubmit = async (event) => {
     event.preventDefault();
     setDisabled(true);
@@ -122,11 +122,11 @@ export default function CreateProjectDialog() {
       });
 
       const code = data.code;
-
       setName("");
       setType("");
       setCategory("");
       setAvalChecked(false);
+      setDisabled(false);
 
       toast.success(`Proyecto registrado exitosamente con código ${code}!`, {
         duration: 1000,
@@ -139,15 +139,11 @@ export default function CreateProjectDialog() {
       }, 1000);
 
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Ocurrió un error inesperado";
-
+      const errorMessage = err instanceof Error ? err.message : "Ocurrió un error inesperado";
+      
       if (errorMessage === "Campos inválidos") {
-        toast.error(
-          "Debes llenar todos los campos o corregir caracteres inválidos"
-        );
+        toast.error("Debes llenar todos los campos o corregir caracteres inválidos");
       } else {
-        console.error(err); // 🔹 Registramos el error para debugging
         toast.error("Error al registrar un proyecto: " + errorMessage);
       }
 
@@ -157,8 +153,8 @@ export default function CreateProjectDialog() {
   };
 
   let hquarter;
-  if (globalThis.window !== undefined) {
-    hquarter = globalThis.window.localStorage.getItem("hquarter");
+  if (typeof globalThis !== "undefined") {
+    hquarter = globalThis.localStorage.getItem("hquarter");
   }
 
   return (
@@ -167,6 +163,7 @@ export default function CreateProjectDialog() {
         onClick={handleOpen}
         className="bg-[#004f80] flex items-center gap-3"
         size="sm"
+        data-testid="open-dialog"
       >
         <PlusIcon strokeWidth={2} className="h-4 w-4" /> Registrar Proyecto
       </Button>
@@ -176,131 +173,95 @@ export default function CreateProjectDialog() {
         open={open}
         handler={handleOpen}
         className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/35 shadow-lg p-6"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
       >
-        <dialog
-          ref={dialogRef}
-          className="bg-white rounded-lg shadow-lg border-0 p-0 m-0 w-full"
-          aria-label="Registrar Proyecto"
-          open
+        <Card
+          ref={cardRef}
+          className="mx-auto bg-white rounded-lg shadow-lg"
+          onClick={(e) => e.stopPropagation()}
         >
-          <Card className="mx-auto">
-            <CardBody className="flex flex-col gap-4">
-              <Typography variant="h4" color="blue-gray">
+          <CardBody className="flex flex-col gap-4">
+            <Typography variant="h4" color="blue-gray">
+              Registrar Proyecto
+            </Typography>
+            <Typography className="font-normal" variant="paragraph" color="gray">
+              Llena los siguientes campos para crear un proyecto.
+            </Typography>
+            <Typography className="-mb-1" variant="h6">
+              Nombre del Proyecto
+            </Typography>
+            <Input
+              required
+              label="Nombre"
+              value={name}
+              error={name === ""}
+              onChange={handleNameChange}
+              data-testid="project-name-input"
+            />
+            <table className="w-full min-w-max table-auto text-left">
+              <tbody>
+                <tr>
+                  <th>
+                    <Typography className="p-2" variant="h6">Tipología</Typography>
+                    <TypeProjectSelect onSelectChange={handleTypeChange} />
+                  </th>
+                  <th>
+                    <Typography className="p-2" variant="h6">Categoría</Typography>
+                    <CategoryProjectSelect onSelectChange={handleCategoryChange} />
+                  </th>
+                  <th>
+                    <Typography className="p-2" variant="h6">Año</Typography>
+                    <YearSelect onSelectChange={handleYearChange} />
+                  </th>
+                  <th>
+                    <Typography className="p-2" variant="h6">Cohorte</Typography>
+                    <SelectSemester onSelectChange={handleSemesterChange} />
+                  </th>
+                  <th>
+                    <div className="p-2">
+                      <Typography variant="h6">Aval</Typography>
+                      <AvalProjectSwitch onSelectChange={handleChangeAval} />
+                    </div>
+                  </th>
+                </tr>
+              </tbody>
+            </table>
+            <div className="w-full flex flex-col gap-2 justify-center">
+              <div className="w-full p-1">
+                <Typography variant="h6">Asignar Estudiantes</Typography>
+                <MultiSearchBar
+                  urlReq={`/studentNoAssigned/${hquarter}`}
+                  onSelectChange={handleStudentList}
+                  userType="del estudiante"
+                />
+              </div>
+              <div className="w-full p-1">
+                <Typography variant="h6">Asignar Tutores</Typography>
+                <MultiSearchBar
+                  urlReq={`/tutorNoAssigned/${hquarter}`}
+                  onSelectChange={handleTutorList}
+                  userType="del tutor"
+                />
+              </div>
+            </div>
+          </CardBody>
+          <CardFooter className="pt-0">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+              <Button onClick={handleOpen} color="red" className="flex flex-row">
+                Cancelar
+              </Button>
+              <Button
+                disabled={disabled}
+                type="submit"
+                className="flex flex-row bg-[#004f80]"
+                onClick={handleSubmit}
+                loading={!status}
+                data-testid="submit-project"
+              >
                 Registrar Proyecto
-              </Typography>
-
-              <Typography className="font-normal" variant="paragraph" color="gray">
-                Llena los siguientes campos para crear un proyecto.
-              </Typography>
-
-              <Typography className="-mb-1" variant="h6">
-                Nombre del Proyecto
-              </Typography>
-
-              <Input
-                required
-                label="Nombre"
-                value={name}
-                error={name === ""}
-                onChange={handleNameChange}
-              />
-
-              <table className="w-full min-w-max table-auto text-left">
-                <tbody>
-                  <tr>
-                    <th>
-                      <Typography className="p-2" variant="h6">
-                        Tipología del Proyecto
-                      </Typography>
-                      <TypeProjectSelect onSelectChange={handleTypeChange} />
-                    </th>
-
-                    <th>
-                      <Typography className="p-2" variant="h6">
-                        Categoría del Proyecto
-                      </Typography>
-                      <CategoryProjectSelect
-                        onSelectChange={handleCategoryChange}
-                      />
-                    </th>
-
-                    <th>
-                      <Typography className="p-2" variant="h6">
-                        Año del Proyecto
-                      </Typography>
-                      <YearSelect onSelectChange={handleYearChange} />
-                    </th>
-
-                    <th>
-                      <Typography className="p-2" variant="h6">
-                        Cohorte del Proyecto
-                      </Typography>
-                      <SelectSemester onSelectChange={handleSemesterChange} />
-                    </th>
-
-                    <th>
-                      <div className="p-2">
-                        <Typography variant="h6">
-                          Requisito de Aval
-                        </Typography>
-                        <AvalProjectSwitch onSelectChange={handleChangeAval} />
-                      </div>
-                    </th>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div className="w-full flex flex-col gap-2 justify-center">
-                <div className="w-full p-1">
-                  <Typography variant="h6">
-                    Asignar Estudiantes
-                  </Typography>
-                  <MultiSearchBar
-                    urlReq={`/studentNoAssigned/${hquarter}`}
-                    onSelectChange={handleStudentList}
-                    userType="del estudiante"
-                  />
-                </div>
-
-                <div className="w-full p-1">
-                  <Typography variant="h6">
-                    Asignar Tutores
-                  </Typography>
-                  <MultiSearchBar
-                    urlReq={`/tutorNoAssigned/${hquarter}`}
-                    onSelectChange={handleTutorList}
-                    userType="del tutor"
-                  />
-                </div>
-              </div>
-            </CardBody>
-
-            <CardFooter className="pt-0">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                <Button
-                  onClick={handleOpen}
-                  color="red"
-                  className="flex flex-row"
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  disabled={disabled}
-                  type="submit"
-                  className="flex flex-row bg-[#004f80]"
-                  onClick={handleSubmit}
-                  loading={!status}
-                >
-                  Registrar Proyecto
-                </Button>
-              </div>
-            </CardFooter>
-          </Card>
-        </dialog>
-
+              </Button>
+            </div>
+          </CardFooter>
+        </Card>
         <Toaster />
       </Dialog>
     </div>

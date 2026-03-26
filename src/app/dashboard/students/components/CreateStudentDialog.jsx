@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
+import PropTypes from "prop-types";
 import axios from "axios";
 import route from "@/app/routes";
 
@@ -15,13 +16,12 @@ import {
 import { InputField, SelectInputField } from "./InputField";
 
 export function ButtonCreateStudent({ onCreateStudent }) {
-  const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState("");
-  const [ced, setCed] = React.useState("");
-  const [email, setEmail] = React.useState("");
-  const [carreer, setCarreer] = React.useState("");
-
-  const [isLoading, setIsloading] = React.useState(false);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [ced, setCed] = useState("");
+  const [email, setEmail] = useState("");
+  const [carreer, setCarreer] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleOpen = () => setOpen((cur) => !cur);
 
@@ -48,54 +48,105 @@ export function ButtonCreateStudent({ onCreateStudent }) {
     setCarreer("");
   };
 
-  const createStudent = () => {
-    if (name === "" || email === "" || ced === "" || carreer == "") {
-      toast.error("Debes rellenar todos los campos primero");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error("Debes ingresar un correo electronico valido");
-    } else {
-      setIsloading(true);
-
-      const hquarter = localStorage.getItem("hquarter");
-      let url = route + "/student";
-      axios
-        .post(url, {
-          name: name,
-          ced: ced,
-          email: email,
-          carreer: carreer,
-          hquarter: hquarter,
-        })
-        .then(function (response) {
-          toast.success(
-            `Estudiante ${response.data.name} registrado con éxito`,
-            { duration: 1500 }
-          );
-
-          setTimeout(() => {
-            handleOpen();
-            clearFields();
-            window.location.reload();
-          }, 1500);
-
-          onCreateStudent();
-          setIsloading(false);
-        })
-        .catch(function (error) {
-          if (error.response.data.code === 11000) {
-            toast.error(
-              "Un estudiante con este documento de identificación ya está registrado"
-            );
-            setIsloading(false);
-            clearFields();
-          } else {
-            toast.error("Ha ocurrido un error inesperado");
-            clearFields();
-            setIsloading(false);
-            handleOpen();
-          }
-        });
+  const validateName = (name) => {
+    const nameRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+    if (!nameRegex.test(name)) {
+      return "El nombre solo puede contener letras";
     }
+    if (name.trim().length < 3) {
+      return "El nombre debe tener al menos 3 caracteres";
+    }
+    return null;
+  };
+
+  const validateCedula = (ced) => {
+    const cedRegex = /^\d+$/;
+    if (!cedRegex.test(ced)) {
+      return "La cédula solo puede contener números";
+    }
+    if (ced.length < 6) {
+      return "La cédula debe tener al menos 6 dígitos";
+    }
+    return null;
+  };
+
+  const validateEmail = (email) => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@uam\.edu\.co$/;
+    if (!emailRegex.test(email)) {
+      return "El email debe pertenecer al dominio @uam.edu.co";
+    }
+    return null;
+  };
+
+  const createStudent = () => {
+    // Validar campos vacíos
+    if (name === "" || email === "" || ced === "" || carreer === "") {
+      toast.error("Debes rellenar todos los campos primero");
+      return;
+    }
+
+    // Validar nombre
+    const nameError = validateName(name);
+    if (nameError) {
+      toast.error(nameError);
+      return;
+    }
+
+    // Validar cédula
+    const cedError = validateCedula(ced);
+    if (cedError) {
+      toast.error(cedError);
+      return;
+    }
+
+    // Validar email
+    const emailError = validateEmail(email);
+    if (emailError) {
+      toast.error(emailError);
+      return;
+    }
+
+    setIsLoading(true);
+
+    const hquarter = globalThis.localStorage.getItem("hquarter");
+    const url = route + "/student";
+    axios
+      .post(url, {
+        name: name,
+        ced: ced,
+        email: email,
+        carreer: carreer,
+        hquarter: hquarter,
+      })
+      .then(function (response) {
+        toast.success(
+          `Estudiante ${response.data.name} registrado con éxito`,
+          { duration: 1500 }
+        );
+
+        setTimeout(() => {
+          handleOpen();
+          clearFields();
+          globalThis.location.reload();
+        }, 1500);
+
+        onCreateStudent();
+        setIsLoading(false);
+      })
+      .catch(function (error) {
+        if (error.response && error.response.data && error.response.data.code === 11000) {
+          toast.error(
+            "Un estudiante con este documento de identificación ya está registrado"
+          );
+          setIsLoading(false);
+          clearFields();
+        } else {
+          toast.error("Ha ocurrido un error inesperado");
+          clearFields();
+          setIsLoading(false);
+          handleOpen();
+        }
+      });
   };
 
   const inputProps = [
@@ -121,6 +172,7 @@ export function ButtonCreateStudent({ onCreateStudent }) {
       handler: handleCedChange,
     },
   ];
+
   return (
     <>
       <Button className="bg-primaryColor" onClick={handleOpen}>
@@ -131,7 +183,7 @@ export function ButtonCreateStudent({ onCreateStudent }) {
         open={open}
         handler={handleOpen}
         className="bg-transparent shadow-none"
-        fullWidth // Hace que el diálogo ocupe todo el ancho de la pantalla
+        fullWidth
       >
         <Card className="mx-auto">
           <CardBody className="flex flex-col gap-2 overflow-scroll max-h-[80vh]">
@@ -179,3 +231,7 @@ export function ButtonCreateStudent({ onCreateStudent }) {
     </>
   );
 }
+
+ButtonCreateStudent.propTypes = {
+  onCreateStudent: PropTypes.func,
+};
