@@ -1,4 +1,4 @@
- import "@testing-library/jest-dom";
+import "@testing-library/jest-dom";
 
 const originalWarn = console.warn.bind(console);
 const originalError = console.error.bind(console);

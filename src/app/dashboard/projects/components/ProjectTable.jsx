@@ -10,9 +10,8 @@ import {
 import TableProjectContent from "./ProjectTableContent";
 import {
   fetchAllProjects,
-  fetchAvalProjects,
+  // ✅ eliminados imports no usados: fetchAvalProjects, fetchUnavalProjects
   fetchCodeProject,
-  fetchUnavalProjects,
   fetchSemesterProject,
   fetchProjectsByTipology,
   fetchProjectsByStatus,
@@ -21,7 +20,7 @@ import {
 
 export default function ProjectTable() {
   const [projects, setProjects] = useState([]);
-  const [status, setStatus] = useState(false);
+  // ✅ eliminado estado "status" que se asignaba pero nunca se usaba
   const [avalFilter, setAvalFilter] = useState("Todos");
   const [tipologyFilter, setTipologyFilter] = useState("Todos");
   const [statusFilter, setStatusFilter] = useState("Todos");
@@ -30,7 +29,6 @@ export default function ProjectTable() {
 
   useEffect(() => {
     async function fetchData() {
-      setStatus(true);
       try {
         let projectsData;
         if (
@@ -60,7 +58,7 @@ export default function ProjectTable() {
   }, [avalFilter, filterCode, filterSemester, statusFilter, tipologyFilter]);
 
   return (
-    <Card className="w-full h-full p-6 ">
+    <Card className="w-full h-full p-6">
       <ProjectTableCardHeader
         avalFilter={avalFilter}
         setAvalFilter={setAvalFilter}
